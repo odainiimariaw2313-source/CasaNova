@@ -4,7 +4,7 @@ Prototip de magazin cu catalog MySQL și PHP. Paginile folosesc un singur fișie
 
 ## Instalare locală
 
-Sunt necesare PHP 8.1 sau mai nou cu extensiile **mysqli** și **zip**, MySQL sau MariaDB, precum și clientul `mysql` sau `mariadb`. Extensia zip este necesară doar la import. Creați o bază de date numită `casanova` și un utilizator dedicat cu permisiuni pentru aceasta. De exemplu, dintr-un cont administrativ MySQL, înlocuind parola înainte de rulare:
+Sunt necesare PHP 8.1 sau mai nou cu extensia **mysqli**, MySQL sau MariaDB, precum și clientul `mysql` sau `mariadb`. Creați o bază de date numită `casanova` și un utilizator dedicat cu permisiuni pentru aceasta. De exemplu, dintr-un cont administrativ MySQL, înlocuind parola înainte de rulare:
 
 ```sql
 CREATE DATABASE casanova CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -21,18 +21,18 @@ export DB_HOST=127.0.0.1 DB_PORT=3306 DB_NAME=casanova DB_USER=casanova_app
 read -rs -p "Parola bazei de date: " DB_PASSWORD; echo
 export DB_PASSWORD
 mysql -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" -p "$DB_NAME" < database/schema.sql
-php database/import.php
+mysql -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" -p "$DB_NAME" < database/seed.sql
 php -S 127.0.0.1:8000
 ```
 
-Deschideți `http://127.0.0.1:8000`. Nu folosiți `file://` sau un server exclusiv static: catalogul necesită PHP. `database/schema.sql` creează tabelul `products`; importul este doar pentru linia de comandă, se execută tranzacțional și nu suprascrie înregistrările deja importate. Pentru import sunt necesare drepturile `SELECT`, `INSERT` și `UPDATE`; după instalare, pentru afișare este suficient un cont cu `SELECT`. Configurați variabilele de mediu și pentru Apache/PHP-FPM la publicare. Pentru diagnosticare, erorile bazei de date se înregistrează în jurnalul PHP, fără a fi afișate vizitatorilor.
+Deschideți `http://127.0.0.1:8000`. Nu folosiți `file://` sau un server exclusiv static: catalogul necesită PHP. `database/schema.sql` creează tabelul `products`; `database/seed.sql` adaugă tranzacțional 30 de produse demonstrative. Reimportarea nu suprascrie produsele deja importate sau editate. Pe o bază de date care conține deja produse, acestea rămân în catalog, astfel încât totalurile pot fi mai mari. Pentru import sunt necesare drepturile `SELECT`, `INSERT` și `UPDATE`; după instalare, pentru afișare este suficient un cont cu `SELECT`. Configurați variabilele de mediu și pentru Apache/PHP-FPM la publicare. Pentru diagnosticare, erorile bazei de date se înregistrează în jurnalul PHP, fără a fi afișate vizitatorilor.
 
 Pentru verificarea API-ului, cu serverul pornit și catalogul demonstrativ importat, rulați `php tests/catalog.php http://127.0.0.1:8000`.
 
 ## Date demonstrative și imagini
 
-Arhiva furnizată `furniture.v2-release.openai.zip` conține 689 de adnotări pentru imagini, nu fișiere imagine sau date despre produse. Importul creează câte un produs demonstrativ pentru fiecare URL, cu nume, descriere și preț inventate; maparea categoriilor în site este orientativă. **Nu sunt produse, prețuri, disponibilitate sau condiții comerciale reale.** Reimportarea nu înlocuiește datele editate; actualizați produsele în MySQL când sunt disponibile informațiile reale.
+Catalogul conține câte 10 produse în categoriile Living, Bucătărie și Decorațiuni. Deoarece setul de date nu conține obiecte de decor, categoria Decorațiuni folosește fotolii și mese decorative. Imaginile și atributele sunt selectate din `test/test-00000-of-00001.parquet` (setul `filnow/furniture-synthetic-dataset`, split `test`); numărul din numele fiecărei imagini reprezintă indexul rândului, începând de la zero. Imaginile selectate sunt stocate local în `assets/dataset`, deci nu necesită legături externe temporare.
 
-Imaginile sunt încărcate direct de la Roboflow, nu din serverul site-ului; disponibilitatea lor depinde de serviciul extern și conexiunea vizitatorului. Setul „furniture” este atribuit lui Minoj Selvaraj, disponibil prin [Roboflow Universe](https://universe.roboflow.com/roboflow-100/furniture-ngpea), cu licența [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), conform `README.dataset.txt` din arhivă. Înlocuiți imaginile și informațiile demonstrative înainte de lansarea magazinului.
+Numele și prețurile sunt exemple, iar descrierile sunt bazate pe atributele setului de date; **nu sunt produse, prețuri, disponibilitate sau condiții comerciale reale**. Verificați drepturile de utilizare ale setului de date și înlocuiți informațiile demonstrative înainte de lansarea magazinului.
 
 Formularul de contact, coșul și recenziile rămân demonstrative; nu se trimit mesaje și nu se plasează comenzi. Conturile și plățile nu sunt implementate. Restul imaginilor provin din machetele furnizate. Fonturile utilizează Google Fonts cu alternative locale. Iconițele Bootstrap Icons v1.11.3 sunt incluse local sub licența MIT din `assets/bootstrap-icons-LICENSE.txt`.
