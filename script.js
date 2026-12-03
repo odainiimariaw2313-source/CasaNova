@@ -14,12 +14,12 @@ const header = document.querySelector('#site-header');
 header.innerHTML = `<div class="topbar container">
   <a class="brand" href="index.html" aria-label="CasaNova Design, pagina principală"><span class="brand-mark">CD</span><span>CasaNova Design</span></a>
   <form class="search" action="produse.html" role="search"><input type="search" name="q" placeholder="Caută" aria-label="Caută produse"><button aria-label="Caută" type="submit"><i class="bi bi-search" aria-hidden="true"></i></button></form>
-  <div class="header-icons"><span title="Favorite — în curând" aria-label="Favorite — în curând"><i class="bi bi-heart" aria-hidden="true"></i></span><span title="Cont — în curând" aria-label="Cont — în curând"><i class="bi bi-person-circle" aria-hidden="true"></i></span><span title="Coș demonstrativ" aria-label="Coș demonstrativ"><i class="bi bi-cart3" aria-hidden="true"></i><small id="cart-count"></small></span><span title="Limba română" aria-label="Limba română"><i class="bi bi-globe" aria-hidden="true"></i><small>RO</small></span></div>
+  <div class="header-icons"><a href="favorite.html" title="Favorite" aria-label="Favorite"><i class="bi bi-heart" aria-hidden="true"></i><small id="favorites-count"></small></a><span title="Cont — în curând" aria-label="Cont — în curând"><i class="bi bi-person-circle" aria-hidden="true"></i></span><a href="cos.html" title="Coș" aria-label="Coș"><i class="bi bi-cart3" aria-hidden="true"></i><small id="cart-count"></small></a><span title="Limba română" aria-label="Limba română"><i class="bi bi-globe" aria-hidden="true"></i><small>RO</small></span></div>
 </div><nav class="nav" aria-label="Navigare principală"><div class="nav-inner">${pages.map(([key, url, label]) => `<a href="${url}"${page === key || (page === 'product' && key === 'products') ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</div></nav>`;
 
 document.querySelector('#site-footer').innerHTML = `<div class="footer"><div class="container"><div class="footer-grid">
   <div><a class="brand" href="index.html"><span class="brand-mark">CD</span><span>CasaNova Design</span></a><p><i class="bi bi-telephone-fill" aria-hidden="true"></i> &nbsp; <a href="tel:+37368123456" style="display:inline">+373 68 123 456</a></p><p><i class="bi bi-envelope-fill" aria-hidden="true"></i> &nbsp; <a href="mailto:contact@casanovadesign.md" style="display:inline">contact@casanovadesign.md</a></p><p aria-label="Instagram, Pinterest, Facebook, LinkedIn, Twitter"><i class="bi bi-instagram" aria-hidden="true"></i> &nbsp; <i class="bi bi-pinterest" aria-hidden="true"></i> &nbsp; <i class="bi bi-facebook" aria-hidden="true"></i> &nbsp; <i class="bi bi-linkedin" aria-hidden="true"></i> &nbsp; <i class="bi bi-twitter" aria-hidden="true"></i></p></div>
-  <div>Contul meu<br>Autentificare<br>Creați cont<br>Comenzi<br>Favorite<br>Compară produse</div>
+  <div>Contul meu<br>Autentificare<br>Creați cont<br>Comenzi<a href="favorite.html">Favorite</a><a href="cos.html">Coș</a></div>
   <div>Info Center<a href="despre.html">Despre noi</a><a href="contact.html">Contact</a><a href="servicii.html">Servicii</a><a href="recenzii.html">Recenzii</a></div>
   <div>Termeni și condiții generale<br>Politica de confidențialitate<br>Procedura de reclamații<br>Modificarea acordului privind cookie-urile</div>
   </div><p class="copyright">© 2025 CASANOVA DESIGN S.R.L. Toate drepturile rezervate.</p></div></div>`;
@@ -50,14 +50,75 @@ function imageUrl(value) {
   }
   return '';
 }
+function readStore(key, fallback) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key));
+    return value && typeof value === 'object' ? value : fallback;
+  } catch (error) {
+    return fallback;
+  }
+}
+function writeStore(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (error) {
+    console.error('Datele nu pot fi salvate în browser:', error);
+  }
+}
+const validId = id => /^[1-9]\d{0,9}$/.test(String(id));
+const favorites = () => (Array.isArray(readStore('casanova-favorites', [])) ? readStore('casanova-favorites', []) : []).map(String).filter(validId);
+const cart = () => {
+  const items = readStore('casanova-cart', {});
+  return Object.fromEntries(Object.entries(items).filter(([id, qty]) => validId(id) && Number.isInteger(qty) && qty > 0).map(([id, qty]) => [id, Math.min(qty, 99)]));
+};
+function updateCounters() {
+  const favoriteTotal = favorites().length;
+  const cartTotal = Object.values(cart()).reduce((sum, qty) => sum + qty, 0);
+  document.querySelector('#favorites-count').textContent = favoriteTotal || '';
+  document.querySelector('#cart-count').textContent = cartTotal || '';
+}
+function toggleFavorite(id) {
+  id = String(id);
+  const current = favorites();
+  const next = current.includes(id) ? current.filter(item => item !== id) : [...current, id];
+  writeStore('casanova-favorites', next);
+  updateCounters();
+  return next.includes(id);
+}
+function addToCart(id, quantity = 1) {
+  const items = cart();
+  items[id] = Math.min((items[id] || 0) + quantity, 99);
+  writeStore('casanova-cart', items);
+  updateCounters();
+}
+function setCartQuantity(id, quantity) {
+  const items = cart();
+  if (quantity > 0) items[id] = Math.min(quantity, 99); else delete items[id];
+  writeStore('casanova-cart', items);
+  updateCounters();
+}
+function favoriteButton(id) {
+  const active = favorites().includes(String(id));
+  return `<button class="favorite-toggle${active ? ' active' : ''}" type="button" data-favorite="${escapeHtml(id)}" aria-pressed="${active}" aria-label="${active ? 'Elimină din favorite' : 'Adaugă la favorite'}"><i class="bi ${active ? 'bi-heart-fill' : 'bi-heart'}" aria-hidden="true"></i></button>`;
+}
+function showNotice(text) {
+  const notice = document.createElement('div');
+  notice.className = 'notice';
+  notice.setAttribute('role', 'status');
+  notice.textContent = text;
+  document.querySelector('.notice')?.remove();
+  document.body.append(notice);
+  setTimeout(() => notice.remove(), 4000);
+}
+updateCounters();
 function productCard(product, recommendation = false) {
   const name = escapeHtml(product.name);
   const description = escapeHtml(product.description);
   const price = escapeHtml(product.price);
   const url = `produs.html?id=${encodeURIComponent(product.id)}`;
   const image = `<img class="catalog-image" src="${imageUrl(product.image_url)}" alt="${name}" loading="lazy">`;
-  if (recommendation) return `<article class="recommendation"><a href="${url}">${image}<h3>${name}</h3></a><p>${description}</p><p>Preț demonstrativ: ${price} lei</p><a href="${url}">Află mai mult</a></article>`;
-  return `<article class="product-card"><a href="${url}">${image}<h3>${name}</h3></a><strong>${price} lei</strong></article>`;
+  if (recommendation) return `<article class="recommendation">${favoriteButton(product.id)}<a href="${url}">${image}<h3>${name}</h3></a><p>${description}</p><p>Preț demonstrativ: ${price} lei</p><a href="${url}">Află mai mult</a></article>`;
+  return `<article class="product-card">${favoriteButton(product.id)}<a href="${url}">${image}<h3>${name}</h3></a><strong>${price} lei</strong><button class="button card-cart" type="button" data-add-cart data-id="${escapeHtml(product.id)}">Adaugă în coș</button></article>`;
 }
 async function getProducts(params) {
   let response;
@@ -137,7 +198,7 @@ if (productDetail) {
     getProducts(new URLSearchParams({id})).then(({product}) => {
       document.title = `CasaNova Design | ${product.name}`;
       const name = escapeHtml(product.name);
-      productDetail.innerHTML = `<div class="product-layout"><div class="product-image-wrap"><img class="product-main-image catalog-image" src="${imageUrl(product.image_url)}" alt="${name}"><div class="product-details"><section><h2><i class="bi bi-clipboard2-check" aria-hidden="true"></i> &nbsp; Descrierea produsului</h2><p class="product-detail-text">${escapeHtml(product.description)}</p></section></div></div><aside class="product-aside"><h1>${name}</h1><p>${escapeHtml(product.category)} / ${escapeHtml(product.product_group)}</p><p>Produs demonstrativ. Prețul și descrierea nu reprezintă o ofertă comercială.</p><div class="purchase"><strong>${escapeHtml(product.price)} lei</strong><div class="purchase-actions"><label>Cantitate <input id="quantity" type="number" min="1" value="1"></label><button type="button" data-add-cart>Adaugă în coș</button></div><div><h2><i class="bi bi-truck" aria-hidden="true"></i> &nbsp; Livrare</h2><p>Informațiile despre livrare vor fi disponibile ulterior.</p></div></div></aside></div>`;
+      productDetail.innerHTML = `<div class="product-layout"><div class="product-image-wrap"><img class="product-main-image catalog-image" src="${imageUrl(product.image_url)}" alt="${name}"><div class="product-details"><section><h2><i class="bi bi-clipboard2-check" aria-hidden="true"></i> &nbsp; Descrierea produsului</h2><p class="product-detail-text">${escapeHtml(product.description)}</p></section></div></div><aside class="product-aside"><h1>${name}</h1><p>${escapeHtml(product.category)} / ${escapeHtml(product.product_group)}</p><p>Produs demonstrativ. Prețul și descrierea nu reprezintă o ofertă comercială.</p><div class="purchase"><strong>${escapeHtml(product.price)} lei</strong><div class="purchase-actions"><label>Cantitate <input id="quantity" type="number" min="1" value="1"></label><button type="button" data-add-cart data-id="${escapeHtml(product.id)}">Adaugă în coș</button>${favoriteButton(product.id)}</div><div><h2><i class="bi bi-truck" aria-hidden="true"></i> &nbsp; Livrare</h2><p>Informațiile despre livrare vor fi disponibile ulterior.</p></div></div></aside></div>`;
     }).catch(error => showCatalogError(productDetail, error));
   }
 }
@@ -179,14 +240,88 @@ document.querySelectorAll('[data-contact-form]').forEach(container => {
   });
 });
 document.addEventListener('click', event => {
-  if (!event.target.closest('[data-add-cart]')) return;
+  const favorite = event.target.closest('[data-favorite]');
+  if (favorite) {
+    const active = toggleFavorite(favorite.dataset.favorite);
+    favorite.classList.toggle('active', active);
+    favorite.setAttribute('aria-pressed', String(active));
+    favorite.setAttribute('aria-label', active ? 'Elimină din favorite' : 'Adaugă la favorite');
+    favorite.querySelector('i').className = `bi ${active ? 'bi-heart-fill' : 'bi-heart'}`;
+    if (page === 'favorites' && !active) renderFavorites();
+    return;
+  }
+  const add = event.target.closest('[data-add-cart]');
+  if (!add) return;
   const quantity = document.querySelector('#quantity');
-  if (!quantity.reportValidity()) return;
-  const notice = document.createElement('div');
-  notice.className = 'notice';
-  notice.setAttribute('role', 'status');
-  notice.textContent = 'Coșul este demonstrativ. Comenzile vor fi disponibile după integrare.';
-  document.querySelector('.notice')?.remove();
-  document.body.append(notice);
-  setTimeout(() => notice.remove(), 5000);
+  if (quantity && !quantity.reportValidity()) return;
+  addToCart(add.dataset.id, quantity ? Number(quantity.value) : 1);
+  showNotice('Produsul a fost adăugat în coș.');
 });
+
+const lei = value => `${value.toFixed(2)} lei`;
+const favoritesList = document.querySelector('#favorites-list');
+async function renderFavorites() {
+  const ids = favorites();
+  if (!ids.length) {
+    favoritesList.innerHTML = '<p>Nu ai produse favorite. Explorează <a href="produse.html">catalogul</a> și apasă pe inimă pentru a salva produse.</p>';
+    return;
+  }
+  try {
+    const {products} = await getProducts(new URLSearchParams({ids: ids.join(',')}));
+    favoritesList.innerHTML = products.length ? `<div class="product-grid">${products.map(product => productCard(product)).join('')}</div>` : '<p>Produsele favorite nu mai sunt disponibile.</p>';
+  } catch (error) {
+    showCatalogError(favoritesList, error);
+  }
+}
+if (favoritesList) renderFavorites();
+
+const cartList = document.querySelector('#cart-list');
+async function renderCart() {
+  const items = cart();
+  const ids = Object.keys(items);
+  if (!ids.length) {
+    cartList.innerHTML = '<p>Coșul este gol. Alege produse din <a href="produse.html">catalog</a>.</p>';
+    return;
+  }
+  try {
+    const {products} = await getProducts(new URLSearchParams({ids: ids.join(',')}));
+    const available = new Set(products.map(product => String(product.id)));
+    ids.filter(id => !available.has(id)).forEach(id => setCartQuantity(id, 0));
+    if (!products.length) {
+      cartList.innerHTML = '<p>Produsele din coș nu mai sunt disponibile.</p>';
+      return;
+    }
+    const total = products.reduce((sum, product) => sum + Number(product.price) * items[product.id], 0);
+    cartList.innerHTML = `<div class="cart-items">${products.map(product => {
+      const id = escapeHtml(product.id);
+      const name = escapeHtml(product.name);
+      return `<article class="cart-item"><a href="produs.html?id=${id}"><img class="catalog-image" src="${imageUrl(product.image_url)}" alt="${name}" loading="lazy"></a><div><h3><a href="produs.html?id=${id}">${name}</a></h3><p>${escapeHtml(product.category)} / ${escapeHtml(product.product_group)}</p><p>${lei(Number(product.price))}</p></div><label>Cantitate <input type="number" min="1" max="99" value="${items[product.id]}" data-cart-quantity="${id}"></label><strong>${lei(Number(product.price) * items[product.id])}</strong><button class="text-button" type="button" data-cart-remove="${id}">Șterge</button></article>`;
+    }).join('')}</div><aside class="cart-summary"><h2>Sumar comandă</h2><p>Total: <strong>${lei(total)}</strong></p><button class="button" type="button" data-checkout>Finalizează comanda</button><button class="text-button" type="button" data-cart-clear>Golește coșul</button><p class="filter-note">Prețurile sunt demonstrative; comenzile nu sunt încă procesate.</p></aside>`;
+  } catch (error) {
+    showCatalogError(cartList, error);
+  }
+}
+if (cartList) {
+  renderCart();
+  cartList.addEventListener('change', event => {
+    const input = event.target.closest('[data-cart-quantity]');
+    if (!input) return;
+    const quantity = Number(input.value);
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
+      input.reportValidity();
+      return;
+    }
+    setCartQuantity(input.dataset.cartQuantity, quantity);
+    renderCart();
+  });
+  cartList.addEventListener('click', event => {
+    const remove = event.target.closest('[data-cart-remove]');
+    if (remove) setCartQuantity(remove.dataset.cartRemove, 0);
+    if (event.target.closest('[data-cart-clear]')) writeStore('casanova-cart', {});
+    if (event.target.closest('[data-checkout]')) showNotice('Finalizarea comenzii este demonstrativă; nu se plasează comenzi.');
+    if (remove || event.target.closest('[data-cart-clear]')) {
+      updateCounters();
+      renderCart();
+    }
+  });
+}

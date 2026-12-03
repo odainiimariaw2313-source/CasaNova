@@ -14,6 +14,8 @@ GRANT SELECT, INSERT, UPDATE, CREATE ON casanova.* TO 'casanova_app'@'127.0.0.1'
 
 Configurați variabilele de mediu în mediul serverului PHP. `DB_USER` și `DB_PASSWORD` sunt obligatorii (parola poate fi goală doar pentru un utilizator configurat astfel); `DB_HOST`, `DB_PORT` și `DB_NAME` sunt opționale și au valorile implicite `127.0.0.1`, `3306`, respectiv `casanova`. Nu salvați parolele în repository. Asigurați-vă că gazda din `CREATE USER` permite conexiuni de la serverul PHP.
 
+**XAMPP/WAMP/Apache:** variabilele de mediu din terminal nu ajung la Apache; dacă pagina Produse rămâne goală sau afișează „Catalogul nu este disponibil”, copiați `database/config.example.php` ca `database/config.local.php` și completați datele bazei de date (fișierul este ignorat de Git; variabilele de mediu au prioritate). Detaliile erorii apar în jurnalul PHP.
+
 Exemplu în Bash, de la rădăcina proiectului:
 
 ```sh
@@ -35,4 +37,4 @@ Catalogul conține câte 10 produse în categoriile Living, Bucătărie și Deco
 
 Numele și prețurile sunt exemple, iar descrierile sunt bazate pe atributele setului de date; **nu sunt produse, prețuri, disponibilitate sau condiții comerciale reale**. Verificați drepturile de utilizare ale setului de date și înlocuiți informațiile demonstrative înainte de lansarea magazinului.
 
-Formularul de contact, coșul și recenziile rămân demonstrative; nu se trimit mesaje și nu se plasează comenzi. Conturile și plățile nu sunt implementate. Restul imaginilor provin din machetele furnizate. Fonturile utilizează Google Fonts cu alternative locale. Iconițele Bootstrap Icons v1.11.3 sunt incluse local sub licența MIT din `assets/bootstrap-icons-LICENSE.txt`.
+Favoritele (`favorite.html`) și coșul (`cos.html`) se salvează în `localStorage`, în browserul vizitatorului, nu în MySQL. Formularul de contact și recenziile rămân demonstrative; nu se trimit mesaje și nu se plasează comenzi. Conturile și plățile nu sunt implementate. Restul imaginilor provin din machetele furnizate. Fonturile utilizează Google Fonts cu alternative locale. Iconițele Bootstrap Icons v1.11.3 sunt incluse local sub licența MIT din `assets/bootstrap-icons-LICENSE.txt`.
