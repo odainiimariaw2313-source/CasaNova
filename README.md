@@ -9,7 +9,7 @@ Sunt necesare PHP 8.1 sau mai nou cu extensia **mysqli**, MySQL sau MariaDB, pre
 ```sql
 CREATE DATABASE casanova CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER 'casanova_app'@'127.0.0.1' IDENTIFIED BY 'ALEGE_O_PAROLA';
-GRANT SELECT, INSERT, UPDATE, CREATE ON casanova.* TO 'casanova_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES ON casanova.* TO 'casanova_app'@'127.0.0.1';
 ```
 
 Configurați variabilele de mediu în mediul serverului PHP. `DB_USER` și `DB_PASSWORD` sunt obligatorii (parola poate fi goală doar pentru un utilizator configurat astfel); `DB_HOST`, `DB_PORT` și `DB_NAME` sunt opționale și au valorile implicite `127.0.0.1`, `3306`, respectiv `casanova`. Nu salvați parolele în repository. Asigurați-vă că gazda din `CREATE USER` permite conexiuni de la serverul PHP.
@@ -27,7 +27,9 @@ mysql -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" -p "$DB_NAME" < database/seed.sq
 php -S 127.0.0.1:8000
 ```
 
-Deschideți `http://127.0.0.1:8000`. Nu folosiți `file://` sau un server exclusiv static: catalogul necesită PHP. `database/schema.sql` creează tabelul `products`; `database/seed.sql` adaugă tranzacțional 30 de produse demonstrative. Reimportarea nu suprascrie produsele deja importate sau editate. Pe o bază de date care conține deja produse, acestea rămân în catalog, astfel încât totalurile pot fi mai mari. Pentru import sunt necesare drepturile `SELECT`, `INSERT` și `UPDATE`; după instalare, pentru afișare este suficient un cont cu `SELECT`. Configurați variabilele de mediu și pentru Apache/PHP-FPM la publicare. Pentru diagnosticare, erorile bazei de date se înregistrează în jurnalul PHP, fără a fi afișate vizitatorilor.
+Deschideți `http://127.0.0.1:8000`. Nu folosiți `file://` sau un server exclusiv static: site-ul necesită PHP. `database/schema.sql` creează tabelele pentru produse și conturi; `database/seed.sql` adaugă tranzacțional 30 de produse demonstrative. Reimportarea nu suprascrie produsele deja importate sau editate. Pe o bază de date care conține deja produse, acestea rămân în catalog, astfel încât totalurile pot fi mai mari. Pentru funcționarea conturilor, utilizatorul bazei de date are nevoie de `SELECT`, `INSERT`, `UPDATE` și `DELETE`. Configurați variabilele de mediu și pentru Apache/PHP-FPM la publicare. Pentru diagnosticare, erorile bazei de date se înregistrează în jurnalul PHP, fără a fi afișate vizitatorilor.
+
+**Actualizare pentru o bază de date existentă:** importați din nou `database/schema.sql` în aceeași bază de date (de exemplu din phpMyAdmin, selectând baza de date și apoi Import). Comenzile `CREATE TABLE IF NOT EXISTS` adaugă tabelele noi fără a șterge produsele sau a reimporta setul demonstrativ. Asigurați-vă că utilizatorul MySQL folosit de PHP are și permisiunea `DELETE`. Este necesar ca tabelul existent `products` să folosească InnoDB și `id INT UNSIGNED`, pentru cheile externe.
 
 Catalogul afișează mai întâi produsele cu ID-uri mai mari (de regulă, cele adăugate recent); produsele mai vechi rămân accesibile în paginile următoare. Reimportarea nu schimbă ID-urile produselor existente.
 
@@ -39,4 +41,4 @@ Catalogul conține câte 10 produse în categoriile Living, Bucătărie și Deco
 
 Numele și prețurile sunt exemple, iar descrierile sunt bazate pe atributele setului de date; **nu sunt produse, prețuri, disponibilitate sau condiții comerciale reale**. Verificați drepturile de utilizare ale setului de date și înlocuiți informațiile demonstrative înainte de lansarea magazinului.
 
-Favoritele (`favorite.html`) și coșul (`cos.html`) se salvează în `localStorage`, în browserul vizitatorului, nu în MySQL. Formularul de contact și recenziile rămân demonstrative; nu se trimit mesaje și nu se plasează comenzi. Conturile și plățile nu sunt implementate. Restul imaginilor provin din machetele furnizate. Fonturile utilizează Google Fonts cu alternative locale. Iconițele Bootstrap Icons v1.11.3 sunt incluse local sub licența MIT din `assets/bootstrap-icons-LICENSE.txt`.
+Vizitatorii își păstrează favoritele și coșul local în browser. După autentificare sau crearea unui cont în `cont.html`, acestea se adaugă la listele contului în MySQL (cantitățile se adună până la maximum 99), apoi se elimină din stocarea locală. Listele contului sunt disponibile și pe alte dispozitive. Parolele sunt stocate sub formă de hash, iar sesiunea folosește un cookie HttpOnly; în producție este obligatoriu HTTPS. Nu există încă recuperare parolă sau verificare email; adăugați-le și configurați protecții suplimentare împotriva abuzului înainte de lansarea publică. Formularul de contact, recenziile și comenzile rămân demonstrative; plățile nu sunt implementate. Restul imaginilor provin din machetele furnizate. Fonturile utilizează Google Fonts cu alternative locale. Iconițele Bootstrap Icons v1.11.3 sunt incluse local sub licența MIT din `assets/bootstrap-icons-LICENSE.txt`.
