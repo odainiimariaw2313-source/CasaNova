@@ -117,3 +117,4 @@ ul{padding-left:1.3em;line-height:1.9}
 .cart-summary{margin-top:24px;padding:22px;border-radius:12px;background:var(--plum);color:#fff;max-width:420px;margin-left:auto}
 .cart-summary .text-button{color:#fff}
 @media(max-width:700px){.cart-item{grid-template-columns:90px 1fr}.cart-item img{width:90px;height:90px}}
+.account-section{max-width:620px}.account-section h1{margin-bottom:20px}.account-actions{display:flex;flex-wrap:wrap;gap:12px}.account-actions .button{cursor:pointer}
