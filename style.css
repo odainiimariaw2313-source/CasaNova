@@ -118,3 +118,5 @@ ul{padding-left:1.3em;line-height:1.9}
 .cart-summary .text-button{color:#fff}
 @media(max-width:700px){.cart-item{grid-template-columns:90px 1fr}.cart-item img{width:90px;height:90px}}
 .account-section{max-width:620px}.account-section h1{margin-bottom:20px}.account-actions{display:flex;flex-wrap:wrap;gap:12px}.account-actions .button{cursor:pointer}
+.account-section{max-width:1000px}.account-forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}.account-forms section{min-width:0}.account-forms h2{font-size:22px}.similar-products{margin-top:70px}.similar-products h2{font-size:24px;margin-bottom:28px}.product-details ul{padding-left:24px}
+@media(max-width:700px){.account-forms{grid-template-columns:1fr;gap:25px}}

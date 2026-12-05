@@ -33,6 +33,8 @@ Deschideți `http://127.0.0.1:8000`. Nu folosiți `file://` sau un server exclus
 
 Catalogul afișează mai întâi produsele cu ID-uri mai mari (de regulă, cele adăugate recent); produsele mai vechi rămân accesibile în paginile următoare. Reimportarea nu schimbă ID-urile produselor existente.
 
+Pagina produsului afișează descrierea din MySQL și până la patru produse similare din aceeași categorie, prioritizând același grup. Pentru cele 30 de produse din setul furnizat, `database/product-details.json` adaugă caracteristicile sursei, asociate prin `source_key`; actualizați acest fișier dacă modificați caracteristicile acestor produse. Alte produse afișează datele existente în catalog. Setul nu conține dimensiuni exacte, deci acestea nu sunt inventate.
+
 Pentru verificarea API-ului, cu serverul pornit și catalogul demonstrativ importat, rulați `php tests/catalog.php http://127.0.0.1:8000`.
 
 ## Date demonstrative și imagini

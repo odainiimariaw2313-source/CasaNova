@@ -1,0 +1,242 @@
+{
+  "a1b5e0c3ef72edd7815b67c79d9b303ad617aa3f41278b9fb5aacd8d540d7e7e": {
+    "style": "Modern",
+    "color": "Negru",
+    "material": "Piele",
+    "shape": "Dreptunghiulară",
+    "details": "Capitonaj cu nasturi",
+    "room_type": "Living"
+  },
+  "7a2c622aee04c2dda7ef0b18dbbb0f1fd019640b50d25284748176467c6e9b92": {
+    "style": "Modern",
+    "color": "Maro",
+    "material": "Piele",
+    "shape": "Dreptunghiulară",
+    "details": "Picioare conice",
+    "room_type": "Living"
+  },
+  "b41a7b8788dcaf231c567256aa4d1af4dc0713a31ae96be2669fecedeedaa650": {
+    "style": "Modern",
+    "color": "Bej neutru",
+    "material": "Material textil",
+    "shape": "Pătrată",
+    "details": "Capitonaj vertical",
+    "room_type": "Living"
+  },
+  "bc9f155bf9e86ab3b01e320725af0a5eebac1d9adda87bec7285bc9888af03ad": {
+    "style": "Modern",
+    "color": "Gri",
+    "material": "Metal și material textil",
+    "shape": "Dreptunghiulară",
+    "details": "Bare metalice orizontale",
+    "room_type": "Living"
+  },
+  "d844e49a1dc51b1558033fbd090c6913b2434fda3dbf4e8d83f73f4b8118fb56": {
+    "style": "Modern",
+    "color": "Cognac",
+    "material": "Piele",
+    "shape": "Dreptunghiulară",
+    "details": "Cusături vizibile",
+    "room_type": "Living"
+  },
+  "71eaed50547a37ed5ba9f093f45c97c090ed6e034188012be3d141e082b994ca": {
+    "style": "Modern",
+    "color": "Alb",
+    "material": "Material textil",
+    "shape": "Curbată",
+    "details": "Accente sferice",
+    "room_type": "Living"
+  },
+  "fa46fb6273e37e806140f5b05c310168a97965fc8c4ab16a87ead7c0521ee20d": {
+    "style": "Modern",
+    "color": "Crem",
+    "material": "Material textil",
+    "shape": "Curbată",
+    "details": "Perne rotunjite",
+    "room_type": "Living"
+  },
+  "cbdfe77598bcaf02d76dcf54511093465f3ca847174db643b1fdd955fbd7903a": {
+    "style": "Modern",
+    "color": "Alb",
+    "material": "Material textil",
+    "shape": "Dreptunghiulară",
+    "details": "Brațe rotunjite",
+    "room_type": "Living"
+  },
+  "4da84a26851aa9c46167c2a5f006bd30aee99f86f4478659a37e0294021f238d": {
+    "style": "Modern",
+    "color": "Gri închis",
+    "material": "Material textil și lemn",
+    "shape": "Dreptunghiulară",
+    "details": "Bază din lemn",
+    "room_type": "Living"
+  },
+  "4973755f37ccc08262ef731c586fdd7d80a79e8b7236e16b5f299fe3e94dd195": {
+    "style": "Modern",
+    "color": "Albastru marin",
+    "material": "Catifea",
+    "shape": "Dreptunghiulară",
+    "details": "Capitonaj cu nasturi",
+    "room_type": "Living"
+  },
+  "c56fbb0569f78f6f0b59cccea72993a669791b7595895ad9185662607f1f9372": {
+    "style": "Scandinav",
+    "color": "Maro închis",
+    "material": "Lemn",
+    "shape": "Dreptunghiulară",
+    "details": "Șezut împletit",
+    "room_type": "Dining"
+  },
+  "a7271f09c828d2af05cc3aa3b7c4724fa2e797809ac716b26a752a0fa732ead2": {
+    "style": "Modern",
+    "color": "Negru",
+    "material": "Lemn",
+    "shape": "Spătar înalt",
+    "details": "Spătar din șipci",
+    "room_type": "Dining"
+  },
+  "0f9a0e274ea02c31d052a2c872d44e35299dad9a36c603ddb78750f3fbfbadee": {
+    "style": "Modern",
+    "color": "Negru și bej",
+    "material": "Metal și material textil",
+    "shape": "Spătar înalt",
+    "details": "Spătar tip scară",
+    "room_type": "Bucătărie"
+  },
+  "4d9fc5e454cb7590ba9edace871bde8b6976fe96b14a91c3a73e822ffe9cdc82": {
+    "style": "Modern",
+    "color": "Maro închis",
+    "material": "Lemn",
+    "shape": "Înaltă, cu spătar înalt",
+    "details": "Picioare înclinate",
+    "room_type": "Dining sau bucătărie"
+  },
+  "5d9b6827621092d35f439a085ecb07c943ade0b1b906b045b8c28c68da933145": {
+    "style": "Tradițional",
+    "color": "Natural",
+    "material": "Lemn",
+    "shape": "Șezut dreptunghiular",
+    "details": "Spătar în cruce",
+    "room_type": "Dining"
+  },
+  "0bbb3bb1406071b995355c10fc72ffee6f921d56d99f24e577e92361f7510c98": {
+    "style": "Modern",
+    "color": "Lemn deschis",
+    "material": "Lemn",
+    "shape": "Rotundă",
+    "details": "Picioare înclinate",
+    "room_type": "Dining"
+  },
+  "c1a31f76e7b3d373c44fbd3cffee3c840b5b4573d78e6b9353b2c1e93421b85a": {
+    "style": "Modern",
+    "color": "Maro închis",
+    "material": "Lemn",
+    "shape": "Dreptunghiulară",
+    "details": "Finisaj neted",
+    "room_type": "Dining"
+  },
+  "75e9bd858986a190608f04d173ad60338474870e8909c7746cc9242676621066": {
+    "style": "Modern",
+    "color": "Maro deschis",
+    "material": "Lemn",
+    "shape": "Rotundă",
+    "details": "Picioare înclinate",
+    "room_type": "Dining"
+  },
+  "490989e2afd6cf22b0216b39a5d5c92995d7024a64be941d07b2ee59b1c46628": {
+    "style": "Modern",
+    "color": "Maro deschis",
+    "material": "Lemn",
+    "shape": "Dreptunghiulară",
+    "details": "Picioare masive",
+    "room_type": "Dining"
+  },
+  "95e99c77a9c2ec6802d66082481cb0d834b840014bbf4fc446c5ad6a985848c7": {
+    "style": "Modern",
+    "color": "Transparent",
+    "material": "Sticlă și metal",
+    "shape": "Ovală",
+    "details": "Bază metalică triunghiulară",
+    "room_type": "Dining"
+  },
+  "697ea0570f8fe75a310c4839e52883127c2e705935f1db53410ab1cd54236de4": {
+    "style": "Modern",
+    "color": "Gri deschis",
+    "material": "Material textil",
+    "shape": "Pătrată",
+    "details": "Picioare conice din lemn",
+    "room_type": "Living"
+  },
+  "3b4847c89ac0177fd9fb6410b0a9cffa19e90fe3c496a6732ec582d07a5aa88b": {
+    "style": "Mid-century modern",
+    "color": "Maro",
+    "material": "Piele",
+    "shape": "Dreptunghiulară",
+    "details": "Picioare conice",
+    "room_type": "Living"
+  },
+  "2c9040fb3f2a45730a122db6b5dbe877224f9e7a7138799c4c7fbe39d1147634": {
+    "style": "Modern",
+    "color": "Negru",
+    "material": "Piele",
+    "shape": "Dreptunghiulară",
+    "details": "Structură vizibilă din lemn",
+    "room_type": "Living"
+  },
+  "9b0df75a9dc546139a0dd60661a109b8051247242eb4a2e3587324105925cb02": {
+    "style": "Modern",
+    "color": "Gri",
+    "material": "Catifea",
+    "shape": "Rotunjită",
+    "details": "Picioare metalice aurii",
+    "room_type": "Living"
+  },
+  "107eadcec894773b8977a3a48f789638c2cc0af8054bc406495f451ac5cb3143": {
+    "style": "Mid-century modern",
+    "color": "Galben muștar",
+    "material": "Catifea și lemn",
+    "shape": "Profil jos",
+    "details": "Șezut striat",
+    "room_type": "Living"
+  },
+  "2a738363b3d1999c5a7b00fe5836823722fda7a70a6a2bfa737bde782d290ec2": {
+    "style": "Modern",
+    "color": "Maro închis",
+    "material": "Lemn",
+    "shape": "Cilindrică",
+    "details": "Margini rotunjite",
+    "room_type": "Living"
+  },
+  "54c4c8f3ccc12da46ed606c770c68fd2330321b9cd3c9c2acbee44a0e479459c": {
+    "style": "Modern",
+    "color": "Argintiu",
+    "material": "Metal",
+    "shape": "Pătrată",
+    "details": "Finisaj oglindă",
+    "room_type": "Living"
+  },
+  "61027775890c3d7f36f79deafce070e59e4d43e25bca7b463a54fca2e2a88e37": {
+    "style": "Modern",
+    "color": "Alb și negru",
+    "material": "Metal și sticlă",
+    "shape": "Pătrată",
+    "details": "Raft inferior din plasă metalică",
+    "room_type": "Living"
+  },
+  "ad93aec2e227bcb18189d38fd9535a27cf3070953ebf6a53c9ef0a5f2b43a279": {
+    "style": "Modern",
+    "color": "Lemn natural",
+    "material": "Lemn și sticlă",
+    "shape": "Dreptunghiulară",
+    "details": "Blat din sticlă și fronturi texturate ale sertarelor",
+    "room_type": "Living"
+  },
+  "2a65d9fcccc1b13cf07957ffa8ba7d0373e4d1fbc6b683d021fdab571bbd9bec": {
+    "style": "Modern",
+    "color": "Gri",
+    "material": "Marmură",
+    "shape": "Rotundă",
+    "details": "Vinișoare vizibile",
+    "room_type": "Living"
+  }
+}
