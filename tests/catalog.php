@@ -29,7 +29,9 @@ function check(bool $condition, string $message): void
 [$status, $first] = request('limit=1');
 check($status === 200 && count($first['products']) === 1 && $first['total'] > 1, 'Lista sau paginarea este invalidă.');
 [$status, $second] = request('limit=1&page=2');
-check($status === 200 && $second['products'][0]['id'] !== $first['products'][0]['id'], 'A doua pagină nu este distinctă.');
+check($status === 200 && count($second['products']) === 1
+    && (int) $second['products'][0]['id'] < (int) $first['products'][0]['id'],
+    'Produsele mai noi trebuie afișate înaintea celor vechi, inclusiv între pagini.');
 $product = $first['products'][0];
 [$status, $detail] = request('id=' . $product['id']);
 check($status === 200 && $detail['product'] === $product, 'Detaliile produsului nu corespund listei.');

@@ -27,6 +27,8 @@ php -S 127.0.0.1:8000
 
 Deschideți `http://127.0.0.1:8000`. Nu folosiți `file://` sau un server exclusiv static: catalogul necesită PHP. `database/schema.sql` creează tabelul `products`; `database/seed.sql` adaugă tranzacțional 30 de produse demonstrative. Reimportarea nu suprascrie produsele deja importate sau editate. Pe o bază de date care conține deja produse, acestea rămân în catalog, astfel încât totalurile pot fi mai mari. Pentru import sunt necesare drepturile `SELECT`, `INSERT` și `UPDATE`; după instalare, pentru afișare este suficient un cont cu `SELECT`. Configurați variabilele de mediu și pentru Apache/PHP-FPM la publicare. Pentru diagnosticare, erorile bazei de date se înregistrează în jurnalul PHP, fără a fi afișate vizitatorilor.
 
+Catalogul afișează mai întâi produsele cu ID-uri mai mari (de regulă, cele adăugate recent); produsele mai vechi rămân accesibile în paginile următoare. Reimportarea nu schimbă ID-urile produselor existente.
+
 Pentru verificarea API-ului, cu serverul pornit și catalogul demonstrativ importat, rulați `php tests/catalog.php http://127.0.0.1:8000`.
 
 ## Date demonstrative și imagini
