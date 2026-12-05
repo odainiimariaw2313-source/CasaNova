@@ -34,7 +34,31 @@ check($status === 200 && count($second['products']) === 1
     'Produsele mai noi trebuie afișate înaintea celor vechi, inclusiv între pagini.');
 $product = $first['products'][0];
 [$status, $detail] = request('id=' . $product['id']);
+unset($detail['product']['specifications']);
 check($status === 200 && $detail['product'] === $product, 'Detaliile produsului nu corespund listei.');
+[$status, $seed] = request('q=' . urlencode('Masă decorativă rotundă din marmură'));
+check($status === 200 && count($seed['products']) > 0, 'Produsul importat nu a fost găsit.');
+$seedProduct = null;
+foreach ($seed['products'] as $candidate) {
+    [$status, $candidateDetail] = request('id=' . $candidate['id']);
+    if ($status === 200 && is_array($candidateDetail['product']['specifications'])) {
+        $seedProduct = $candidateDetail['product'];
+        break;
+    }
+}
+check($seedProduct !== null && isset($seedProduct['specifications']['material'], $seedProduct['specifications']['color'], $seedProduct['specifications']['details']), 'Lipsesc caracteristicile produsului din setul importat.');
+[$status, $similar] = request('similar=' . $product['id']);
+check($status === 200 && count($similar['products']) <= 4, 'Lista de produse similare este invalidă.');
+$otherGroupFound = false;
+foreach ($similar['products'] as $item) {
+    check($item['id'] !== $product['id'] && $item['category'] === $product['category'], 'Produs similar incorect.');
+    if ($item['product_group'] !== $product['product_group']) $otherGroupFound = true;
+    else check(!$otherGroupFound, 'Produsele din același grup trebuie afișate primele.');
+}
+[$status, $invalidSimilar] = request('similar=invalid');
+check($status === 400, 'Identificator similar invalid acceptat.');
+[$status, $missingSimilar] = request('similar=2147483647');
+check($status === 404, 'Produs similar inexistent acceptat.');
 $filters = http_build_query(['category' => [$product['category']], 'q' => $product['name'], 'min' => $product['price'], 'max' => $product['price']]);
 [$status, $filtered] = request($filters);
 check($status === 200 && $filtered['total'] >= 1 && $filtered['products'][0]['id'] === $product['id'], 'Filtrarea nu a găsit produsul.');

@@ -30,18 +30,34 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 try {
     $db = connectDatabase();
     $fields = 'id, name, description, image_url, category, product_group, price';
+    if (isset($_GET['similar'])) {
+        $id = positiveInteger($_GET['similar'], 4294967295);
+        if ($id === null) respond(400, ['error' => 'Identificator de produs invalid.']);
+        $statement = $db->prepare('SELECT category, product_group FROM products WHERE id = ?');
+        $statement->bind_param('i', $id);
+        $statement->execute();
+        $current = $statement->get_result()->fetch_assoc();
+        if (!$current) respond(404, ['error' => 'Produsul nu a fost găsit.']);
+        $statement = $db->prepare("SELECT $fields FROM products WHERE category = ? AND id <> ? ORDER BY (product_group = ?) DESC, id DESC LIMIT 4");
+        $statement->bind_param('sis', $current['category'], $id, $current['product_group']);
+        $statement->execute();
+        respond(200, ['products' => $statement->get_result()->fetch_all(MYSQLI_ASSOC)]);
+    }
     if (isset($_GET['id'])) {
         $id = positiveInteger($_GET['id'], 4294967295);
         if ($id === null) {
             respond(400, ['error' => 'Identificator de produs invalid.']);
         }
-        $statement = $db->prepare("SELECT $fields FROM products WHERE id = ?");
+        $statement = $db->prepare("SELECT $fields, source_key FROM products WHERE id = ?");
         $statement->bind_param('i', $id);
         $statement->execute();
         $product = $statement->get_result()->fetch_assoc();
         if ($product === null) {
             respond(404, ['error' => 'Produsul nu a fost găsit.']);
         }
+        $details = json_decode(file_get_contents(__DIR__ . '/../database/product-details.json'), true, 512, JSON_THROW_ON_ERROR);
+        $product['specifications'] = $details[$product['source_key']] ?? null;
+        unset($product['source_key']);
         respond(200, ['product' => $product]);
     }
 

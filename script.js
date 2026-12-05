@@ -186,21 +186,24 @@ if (accountPanel) {
       catch (error) { accountPanel.querySelector('.form-message').textContent = error.message; event.target.disabled = false; }
     });
   } else {
-    accountPanel.innerHTML = `<form class="contact-form" id="account-form"><label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label><label>Parolă<input name="password" type="password" autocomplete="current-password" minlength="8" maxlength="72" required></label><p>Parola trebuie să aibă între 8 și 72 de octeți.</p><div class="account-actions"><button class="button" type="submit" name="action" value="login">Autentificare</button><button class="button" type="submit" name="action" value="register">Creează cont</button></div><p class="form-message" role="alert"></p></form>`;
-    const form = document.querySelector('#account-form');
-    form.addEventListener('submit', async event => {
+    accountPanel.innerHTML = `<div class="account-forms"><section><h2>Autentificare</h2><form class="contact-form" data-account-form="login"><label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label><label>Parolă<input name="password" type="password" autocomplete="current-password" minlength="8" maxlength="72" required></label><button class="button" type="submit">Autentificare</button><p class="form-message" role="alert"></p></form></section><section><h2>Creează cont</h2><form class="contact-form" data-account-form="register"><label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label><label>Parolă<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label><label>Confirmă parola<input name="confirmation" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label><p>Parola trebuie să aibă între 8 și 72 de octeți.</p><button class="button" type="submit">Creează cont</button><p class="form-message" role="alert"></p></form></section></div>`;
+    accountPanel.querySelectorAll('[data-account-form]').forEach(form => form.addEventListener('submit', async event => {
       event.preventDefault();
+      if (form.elements.confirmation && form.elements.password.value !== form.elements.confirmation.value) {
+        form.querySelector('.form-message').textContent = 'Parolele nu coincid.';
+        return;
+      }
       const buttons = form.querySelectorAll('button');
       buttons.forEach(button => { button.disabled = true; });
       form.querySelector('.form-message').textContent = '';
       try {
-        await accountRequest({action: event.submitter?.value || 'login', email: form.elements.email.value.trim(), password: form.elements.password.value});
+        await accountRequest({action: form.dataset.accountForm, email: form.elements.email.value.trim(), password: form.elements.password.value});
         location.reload();
       } catch (error) {
         form.querySelector('.form-message').textContent = error.message || 'Conexiunea a eșuat.';
         buttons.forEach(button => { button.disabled = false; });
       }
-    });
+    }));
   }
 }
 // Evaluările sunt demonstrative: se calculează din id până când există date reale în baza de date.
@@ -270,7 +273,7 @@ if (catalog && productFilters) {
         return;
       }
       const totalPages = Math.ceil(result.total / result.limit);
-      catalog.innerHTML = `<p>${result.total} produse demonstrative</p><div class="product-grid">${result.products.map(product => productCard(product)).join('')}</div><div class="pagination"><button class="button" type="button" data-page-number="${pageNumber - 1}" ${pageNumber <= 1 ? 'disabled' : ''}>Înapoi</button><span>Pagina ${pageNumber} din ${totalPages}</span><button class="button" type="button" data-page-number="${pageNumber + 1}" ${pageNumber >= totalPages ? 'disabled' : ''}>Înainte</button></div>`;
+      catalog.innerHTML = `<p>${result.total} produse</p><div class="product-grid">${result.products.map(product => productCard(product)).join('')}</div><div class="pagination"><button class="button" type="button" data-page-number="${pageNumber - 1}" ${pageNumber <= 1 ? 'disabled' : ''}>Înapoi</button><span>Pagina ${pageNumber} din ${totalPages}</span><button class="button" type="button" data-page-number="${pageNumber + 1}" ${pageNumber >= totalPages ? 'disabled' : ''}>Înainte</button></div>`;
     } catch (error) {
       if (request === requestNumber) showCatalogError(catalog, error);
     }
@@ -299,7 +302,15 @@ if (productDetail) {
     getProducts(new URLSearchParams({id})).then(({product}) => {
       document.title = `CasaNova Design | ${product.name}`;
       const name = escapeHtml(product.name);
-      productDetail.innerHTML = `<div class="product-layout"><div class="product-image-wrap"><img class="product-main-image catalog-image" src="${imageUrl(product.image_url)}" alt="${name}"><div class="product-details"><section><h2><i class="bi bi-clipboard2-check" aria-hidden="true"></i> &nbsp; Descrierea produsului</h2><p class="product-detail-text">${escapeHtml(product.description)}</p></section></div></div><aside class="product-aside"><h1>${name}</h1><p>${escapeHtml(product.category)} / ${escapeHtml(product.product_group)}</p><p>Produs demonstrativ. Prețul și descrierea nu reprezintă o ofertă comercială.</p><div class="purchase"><strong>${escapeHtml(product.price)} lei</strong><div class="purchase-actions"><label>Cantitate <input id="quantity" type="number" min="1" max="99" value="1"></label><button type="button" data-add-cart data-id="${escapeHtml(product.id)}">Adaugă în coș</button>${favoriteButton(product.id)}</div><div><h2><i class="bi bi-truck" aria-hidden="true"></i> &nbsp; Livrare</h2><p>Informațiile despre livrare vor fi disponibile ulterior.</p></div></div></aside></div>`;
+      const specs = product.specifications;
+      const features = specs ? `<li>Stil: ${escapeHtml(specs.style)}</li><li>Detalii: ${escapeHtml(specs.details)}</li><li>Spațiu: ${escapeHtml(specs.room_type)}</li>` : `<li>Categorie: ${escapeHtml(product.category)}</li><li>Tip: ${escapeHtml(product.product_group)}</li>`;
+      const specifications = specs ? `<li>Material: ${escapeHtml(specs.material)}</li><li>Culoare: ${escapeHtml(specs.color)}</li><li>Formă: ${escapeHtml(specs.shape)}</li>` : '';
+      const extraDescription = specs ? `<p>Designul ${escapeHtml(specs.style.toLocaleLowerCase('ro'))} se remarcă prin ${escapeHtml(specs.details.toLocaleLowerCase('ro'))}. Materialul este ${escapeHtml(specs.material.toLocaleLowerCase('ro'))}, iar culoarea este ${escapeHtml(specs.color.toLocaleLowerCase('ro'))}. Produsul este destinat spațiului de tip ${escapeHtml(specs.room_type.toLocaleLowerCase('ro'))}.</p>` : '';
+      productDetail.innerHTML = `<div class="product-layout"><div class="product-image-wrap"><img class="product-main-image catalog-image" src="${imageUrl(product.image_url)}" alt="${name}"><div class="product-details"><section><h2><i class="bi bi-clipboard2-check" aria-hidden="true"></i> &nbsp; Descrierea produsului</h2><p class="product-detail-text">${escapeHtml(product.description)}</p>${extraDescription}</section><section><h2>Parametri de bază</h2><ul>${features}</ul></section><section><h2>Dimensiuni și specificații</h2><ul>${specifications}<li>Dimensiuni: informații indisponibile</li></ul></section></div></div><aside class="product-aside"><h1>${name}</h1><p>${escapeHtml(product.category)} / ${escapeHtml(product.product_group)}</p><div class="purchase"><strong>${escapeHtml(product.price)} lei</strong><div class="purchase-actions"><label>Cantitate <input id="quantity" type="number" min="1" max="99" value="1"></label><button type="button" data-add-cart data-id="${escapeHtml(product.id)}">Adaugă în coș</button>${favoriteButton(product.id)}</div><div><h2><i class="bi bi-truck" aria-hidden="true"></i> &nbsp; Livrare</h2><p>Informațiile despre livrare vor fi disponibile ulterior.</p></div></div></aside></div><section class="similar-products"><h2>Produse similare</h2><div class="recommended" id="similar-products"><p>Se încarcă produsele...</p></div></section>`;
+      const similar = document.querySelector('#similar-products');
+      getProducts(new URLSearchParams({similar: String(product.id)}))
+        .then(result => { similar.innerHTML = result.products.length ? result.products.map(item => productCard(item)).join('') : '<p>Nu există produse similare în această categorie.</p>'; })
+        .catch(error => showCatalogError(similar, error));
     }).catch(error => showCatalogError(productDetail, error));
   }
 }
@@ -337,7 +348,7 @@ document.querySelectorAll('[data-contact-form]').forEach(container => {
   container.innerHTML = `<form class="contact-form"><div class="form-row"><label>Nume/Prenume<input name="name" autocomplete="name" required></label><label>Email<input type="email" name="email" autocomplete="email" required></label></div><label>Tipul serviciului<input name="service" required></label><label>Mesaj (opțional)<textarea name="message"></textarea></label><button class="button" type="submit">Trimite</button><p class="form-message" role="status"></p></form>`;
   container.querySelector('form').addEventListener('submit', event => {
     event.preventDefault();
-    container.querySelector('.form-message').textContent = 'Formularul este demonstrativ și nu trimite încă mesaje. Integrarea va fi disponibilă ulterior.';
+    container.querySelector('.form-message').textContent = 'Trimiterea mesajelor nu este disponibilă momentan.';
   });
 });
 document.addEventListener('click', async event => {
@@ -357,7 +368,7 @@ document.addEventListener('click', async event => {
   }
   const add = event.target.closest('[data-add-cart]');
   if (!add) return;
-  const quantity = document.querySelector('#quantity');
+  const quantity = add.closest('.purchase-actions')?.querySelector('#quantity');
   if (quantity && !quantity.reportValidity()) return;
   add.disabled = true;
   try { await addToCart(add.dataset.id, quantity ? Number(quantity.value) : 1); showNotice('Produsul a fost adăugat în coș.'); }
@@ -401,7 +412,7 @@ async function renderCart() {
       const id = escapeHtml(product.id);
       const name = escapeHtml(product.name);
       return `<article class="cart-item"><a href="produs.html?id=${id}"><img class="catalog-image" src="${imageUrl(product.image_url)}" alt="${name}" loading="lazy"></a><div><h3><a href="produs.html?id=${id}">${name}</a></h3><p>${escapeHtml(product.category)} / ${escapeHtml(product.product_group)}</p><p>${lei(Number(product.price))}</p></div><label>Cantitate <input type="number" min="1" max="99" value="${items[product.id]}" data-cart-quantity="${id}"></label><strong>${lei(Number(product.price) * items[product.id])}</strong><button class="text-button" type="button" data-cart-remove="${id}">Șterge</button></article>`;
-    }).join('')}</div><aside class="cart-summary"><h2>Sumar comandă</h2><p>Total: <strong>${lei(total)}</strong></p><button class="button" type="button" data-checkout>Finalizează comanda</button><button class="text-button" type="button" data-cart-clear>Golește coșul</button><p class="filter-note">Prețurile sunt demonstrative; comenzile nu sunt încă procesate.</p></aside>`;
+    }).join('')}</div><aside class="cart-summary"><h2>Sumar comandă</h2><p>Total: <strong>${lei(total)}</strong></p><button class="button" type="button" data-checkout>Finalizează comanda</button><button class="text-button" type="button" data-cart-clear>Golește coșul</button><p class="filter-note">Comenzile nu sunt încă procesate.</p></aside>`;
   } catch (error) {
     showCatalogError(cartList, error);
   }
@@ -423,7 +434,7 @@ if (cartList) {
   cartList.addEventListener('click', async event => {
     const remove = event.target.closest('[data-cart-remove]');
     const clear = event.target.closest('[data-cart-clear]');
-    if (event.target.closest('[data-checkout]')) showNotice('Finalizarea comenzii este demonstrativă; nu se plasează comenzi.');
+    if (event.target.closest('[data-checkout]')) showNotice('Finalizarea comenzii nu este disponibilă momentan.');
     if (remove || clear) {
       const button = remove || clear;
       button.disabled = true;
