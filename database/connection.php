@@ -5,14 +5,18 @@ function connectDatabase(): mysqli
 {
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-    $host = getenv('DB_HOST') ?: '127.0.0.1';
-    $port = getenv('DB_PORT') ?: '3306';
-    $database = getenv('DB_NAME') ?: 'casanova';
-    $user = getenv('DB_USER');
-    $password = getenv('DB_PASSWORD');
+    $local = is_file(__DIR__ . '/config.local.php') ? require __DIR__ . '/config.local.php' : [];
+    $setting = static fn(string $name, ?string $default = null): string|false|null =>
+        getenv($name) !== false ? getenv($name) : ($local[$name] ?? $default);
+
+    $host = $setting('DB_HOST') ?: '127.0.0.1';
+    $port = $setting('DB_PORT') ?: '3306';
+    $database = $setting('DB_NAME') ?: 'casanova';
+    $user = $setting('DB_USER');
+    $password = $setting('DB_PASSWORD');
 
     if ($user === false || $user === '' || $password === false) {
-        throw new RuntimeException('DB_USER și DB_PASSWORD trebuie configurate.');
+        throw new RuntimeException('DB_USER și DB_PASSWORD trebuie configurate (variabile de mediu sau database/config.local.php).');
     }
     if (!ctype_digit($port) || (int) $port < 1 || (int) $port > 65535) {
         throw new RuntimeException('DB_PORT este invalid.');

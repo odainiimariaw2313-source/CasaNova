@@ -45,6 +45,26 @@ try {
         respond(200, ['product' => $product]);
     }
 
+    if (isset($_GET['ids'])) {
+        $parts = is_string($_GET['ids']) && $_GET['ids'] !== '' ? explode(',', $_GET['ids']) : [];
+        $ids = [];
+        foreach ($parts as $part) {
+            $id = positiveInteger($part, 4294967295);
+            if ($id === null || count($parts) > 50) {
+                respond(400, ['error' => 'Lista de identificatori este invalidă.']);
+            }
+            $ids[$id] = $id;
+        }
+        $ids = array_values($ids);
+        if ($ids === []) {
+            respond(200, ['products' => []]);
+        }
+        $statement = $db->prepare("SELECT $fields FROM products WHERE id IN (" . implode(',', array_fill(0, count($ids), '?')) . ') ORDER BY id');
+        $statement->bind_param(str_repeat('i', count($ids)), ...$ids);
+        $statement->execute();
+        respond(200, ['products' => $statement->get_result()->fetch_all(MYSQLI_ASSOC)]);
+    }
+
     $page = isset($_GET['page']) ? positiveInteger($_GET['page'], 100000) : 1;
     $limit = isset($_GET['limit']) ? positiveInteger($_GET['limit'], 50) : 18;
     $query = $_GET['q'] ?? '';
