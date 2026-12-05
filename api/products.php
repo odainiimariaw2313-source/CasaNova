@@ -95,7 +95,7 @@ try {
     $total = (int) $countStatement->get_result()->fetch_assoc()['total'];
 
     $offset = ($page - 1) * $limit;
-    $statement = $db->prepare("SELECT $fields FROM products$where ORDER BY id LIMIT ? OFFSET ?");
+    $statement = $db->prepare("SELECT $fields FROM products$where ORDER BY id DESC LIMIT ? OFFSET ?");
     $params[] = $limit;
     $params[] = $offset;
     $types .= 'ii';
