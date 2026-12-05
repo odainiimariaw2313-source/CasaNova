@@ -12,13 +12,13 @@ const pages = [
 
 const header = document.querySelector('#site-header');
 header.innerHTML = `<div class="topbar container">
-  <a class="brand" href="index.html" aria-label="CasaNova Design, pagina principală"><span class="brand-mark">CD</span><span>CasaNova Design</span></a>
+  <a class="brand" href="index.html" aria-label="CasaNova Design, pagina principală"><img class="brand-logo" src="Group%2032.svg" alt="CasaNova Design"></a>
   <form class="search" action="produse.html" role="search"><input type="search" name="q" placeholder="Caută" aria-label="Caută produse"><button aria-label="Caută" type="submit"><i class="bi bi-search" aria-hidden="true"></i></button></form>
   <div class="header-icons"><a href="favorite.html" title="Favorite" aria-label="Favorite"><i class="bi bi-heart" aria-hidden="true"></i><small id="favorites-count"></small></a><span title="Cont — în curând" aria-label="Cont — în curând"><i class="bi bi-person-circle" aria-hidden="true"></i></span><a href="cos.html" title="Coș" aria-label="Coș"><i class="bi bi-cart3" aria-hidden="true"></i><small id="cart-count"></small></a><span title="Limba română" aria-label="Limba română"><i class="bi bi-globe" aria-hidden="true"></i><small>RO</small></span></div>
 </div><nav class="nav" aria-label="Navigare principală"><div class="nav-inner">${pages.map(([key, url, label]) => `<a href="${url}"${page === key || (page === 'product' && key === 'products') ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</div></nav>`;
 
 document.querySelector('#site-footer').innerHTML = `<div class="footer"><div class="container"><div class="footer-grid">
-  <div><a class="brand" href="index.html"><span class="brand-mark">CD</span><span>CasaNova Design</span></a><p><i class="bi bi-telephone-fill" aria-hidden="true"></i> &nbsp; <a href="tel:+37368123456" style="display:inline">+373 68 123 456</a></p><p><i class="bi bi-envelope-fill" aria-hidden="true"></i> &nbsp; <a href="mailto:contact@casanovadesign.md" style="display:inline">contact@casanovadesign.md</a></p><p aria-label="Instagram, Pinterest, Facebook, LinkedIn, Twitter"><i class="bi bi-instagram" aria-hidden="true"></i> &nbsp; <i class="bi bi-pinterest" aria-hidden="true"></i> &nbsp; <i class="bi bi-facebook" aria-hidden="true"></i> &nbsp; <i class="bi bi-linkedin" aria-hidden="true"></i> &nbsp; <i class="bi bi-twitter" aria-hidden="true"></i></p></div>
+  <div><a class="brand" href="index.html" aria-label="CasaNova Design, pagina principală"><img class="brand-logo" src="Group%2032.svg" alt="CasaNova Design"></a><p><i class="bi bi-telephone-fill" aria-hidden="true"></i> &nbsp; <a href="tel:+37368123456" style="display:inline">+373 68 123 456</a></p><p><i class="bi bi-envelope-fill" aria-hidden="true"></i> &nbsp; <a href="mailto:contact@casanovadesign.md" style="display:inline">contact@casanovadesign.md</a></p><p aria-label="Instagram, Pinterest, Facebook, LinkedIn, Twitter"><i class="bi bi-instagram" aria-hidden="true"></i> &nbsp; <i class="bi bi-pinterest" aria-hidden="true"></i> &nbsp; <i class="bi bi-facebook" aria-hidden="true"></i> &nbsp; <i class="bi bi-linkedin" aria-hidden="true"></i> &nbsp; <i class="bi bi-twitter" aria-hidden="true"></i></p></div>
   <div>Contul meu<br>Autentificare<br>Creați cont<br>Comenzi<a href="favorite.html">Favorite</a><a href="cos.html">Coș</a></div>
   <div>Info Center<a href="despre.html">Despre noi</a><a href="contact.html">Contact</a><a href="servicii.html">Servicii</a><a href="recenzii.html">Recenzii</a></div>
   <div>Termeni și condiții generale<br>Politica de confidențialitate<br>Procedura de reclamații<br>Modificarea acordului privind cookie-urile</div>
@@ -111,14 +111,23 @@ function showNotice(text) {
   setTimeout(() => notice.remove(), 4000);
 }
 updateCounters();
-function productCard(product, recommendation = false) {
+// Evaluările sunt demonstrative: se calculează din id până când există date reale în baza de date.
+function demoRating(id) {
+  const number = Number(id) || 0;
+  return {score: (4 + ((number * 7) % 10) / 10).toFixed(1), count: 12 + ((number * 37) % 180)};
+}
+function formatPrice(value) {
+  const number = Number(value);
+  return Number.isInteger(number) ? String(number) : number.toFixed(2);
+}
+function productCard(product) {
   const name = escapeHtml(product.name);
-  const description = escapeHtml(product.description);
-  const price = escapeHtml(product.price);
+  const id = escapeHtml(product.id);
+  const price = escapeHtml(formatPrice(product.price));
   const url = `produs.html?id=${encodeURIComponent(product.id)}`;
+  const rating = demoRating(product.id);
   const image = `<img class="catalog-image" src="${imageUrl(product.image_url)}" alt="${name}" loading="lazy">`;
-  if (recommendation) return `<article class="recommendation">${favoriteButton(product.id)}<a href="${url}">${image}<h3>${name}</h3></a><p>${description}</p><p>Preț demonstrativ: ${price} lei</p><a href="${url}">Află mai mult</a></article>`;
-  return `<article class="product-card">${favoriteButton(product.id)}<a href="${url}">${image}<h3>${name}</h3></a><strong>${price} lei</strong><button class="button card-cart" type="button" data-add-cart data-id="${escapeHtml(product.id)}">Adaugă în coș</button></article>`;
+  return `<article class="product-card">${favoriteButton(product.id)}<a class="card-image" href="${url}">${image}</a><div class="card-meta"><span class="rating"><i class="bi bi-star-fill" aria-hidden="true"></i>${rating.score} <small>(${rating.count})</small></span><button class="card-cart-button" type="button" data-add-cart data-id="${id}" aria-label="Adaugă în coș: ${name}"><i class="bi bi-cart-plus" aria-hidden="true"></i></button></div><h3><a href="${url}">${name}</a></h3><strong>${price} lei</strong></article>`;
 }
 async function getProducts(params) {
   let response;
@@ -186,7 +195,7 @@ const recommended = document.querySelector('#recommended');
 if (recommended) {
   recommended.innerHTML = '<p>Se încarcă produsele...</p>';
   getProducts(new URLSearchParams({limit: '4'}))
-    .then(result => { recommended.innerHTML = result.products.length ? result.products.map(product => productCard(product, true)).join('') : '<p>Nu există produse în catalog.</p>'; })
+    .then(result => { recommended.innerHTML = result.products.length ? result.products.map(product => productCard(product)).join('') : '<p>Nu există produse în catalog.</p>'; })
     .catch(error => showCatalogError(recommended, error));
 }
 const productDetail = document.querySelector('#product-detail');
