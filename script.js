@@ -269,7 +269,7 @@ if (catalog && productFilters) {
     const data = new FormData(productFilters);
     const query = new URLSearchParams({page: String(pageNumber), q: searchTerm});
     data.getAll('category').forEach(value => query.append('category[]', value));
-    for (const name of ['min', 'max']) if (data.get(name) !== '') query.set(name, data.get(name));
+    for (const name of ['min', 'max', 'product_group', 'sort']) if (data.get(name) !== '') query.set(name, data.get(name));
     catalog.innerHTML = '<p>Se încarcă produsele...</p>';
     try {
       const result = await getProducts(query);
@@ -440,7 +440,15 @@ if (cartList) {
   cartList.addEventListener('click', async event => {
     const remove = event.target.closest('[data-cart-remove]');
     const clear = event.target.closest('[data-cart-clear]');
-    if (event.target.closest('[data-checkout]')) showNotice('Finalizarea comenzii nu este disponibilă momentan.');
+    if (event.target.closest('[data-checkout]')) {
+      if (!account) {
+        showNotice('Autentifică-te pentru a putea plasa comanda.');
+        setTimeout(() => { location.href = 'cont.html?from=cart'; }, 800);
+      } else {
+        showNotice('Finalizarea comenzii nu este disponibilă momentan.');
+      }
+      return;
+    }
     if (remove || clear) {
       const button = remove || clear;
       button.disabled = true;

@@ -85,8 +85,12 @@ try {
     $limit = isset($_GET['limit']) ? positiveInteger($_GET['limit'], 50) : 18;
     $query = $_GET['q'] ?? '';
     $categories = $_GET['category'] ?? [];
+    $productGroup = $_GET['product_group'] ?? '';
+    $sort = $_GET['sort'] ?? 'recent';
     if ($page === null || $limit === null || !is_string($query) || strlen($query) > 400
-        || !is_array($categories) || count($categories) > 10) {
+        || !is_array($categories) || count($categories) > 10
+        || !is_string($productGroup) || strlen($productGroup) > 100
+        || !is_string($sort) || !in_array($sort, ['recent', 'price-asc', 'price-desc', 'name'], true)) {
         respond(400, ['error' => 'Parametri de căutare invalizi.']);
     }
 
@@ -111,6 +115,11 @@ try {
             $types .= 's';
         }
     }
+    if (trim($productGroup) !== '') {
+        $conditions[] = 'product_group = ?';
+        $params[] = trim($productGroup);
+        $types .= 's';
+    }
     foreach (['min' => '>=', 'max' => '<='] as $name => $operator) {
         if (isset($_GET[$name]) && $_GET[$name] !== '') {
             $value = $_GET[$name];
@@ -131,7 +140,13 @@ try {
     $total = (int) $countStatement->get_result()->fetch_assoc()['total'];
 
     $offset = ($page - 1) * $limit;
-    $statement = $db->prepare("SELECT $fields FROM products$where ORDER BY id DESC LIMIT ? OFFSET ?");
+    $orderBy = match ($sort) {
+        'price-asc' => 'price ASC, id DESC',
+        'price-desc' => 'price DESC, id DESC',
+        'name' => 'name ASC, id DESC',
+        default => 'id DESC',
+    };
+    $statement = $db->prepare("SELECT $fields FROM products$where ORDER BY $orderBy LIMIT ? OFFSET ?");
     $params[] = $limit;
     $params[] = $offset;
     $types .= 'ii';
